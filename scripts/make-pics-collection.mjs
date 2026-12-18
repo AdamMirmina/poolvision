@@ -18,9 +18,13 @@ const res = await fetch(PB + "/api/collections", {
   body: JSON.stringify({
     name: "vision_pics",
     type: "base",
-    // Same access shape as vision_tapes: the panel reads it, only a superuser
-    // writes it, and the notes come back through an update rule.
-    listRule: "", viewRule: "", createRule: null, updateRule: "", deleteRule: null,
+    // The panel reads live sets only, only a superuser creates or retires one, and the
+    // review notes come back through an update rule that may change nothing else.
+    listRule: "active = true",
+    viewRule: "active = true",
+    createRule: null,
+    updateRule: "active = true && @request.body.title:isset = false && @request.body.caption:isset = false && @request.body.images:isset = false && @request.body.active:isset = false",
+    deleteRule: null,
     fields: [
       { name: "title",   type: "text" },
       { name: "caption", type: "text", max: 2000 },
