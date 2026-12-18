@@ -20,12 +20,26 @@ const timingSafeEq = (a, b) => {
   return d === 0;
 };
 
+async function route(req, env, url) {
+  if (url.pathname.startsWith("/f/")) return download(req, env, url);
+  if (url.pathname.startsWith("/mp/")) return upload(req, env, url);
+  return new Response("not found", { status: 404 });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith("/f/")) return download(req, env, url);
-    if (url.pathname.startsWith("/mp/")) return upload(req, env, url);
-    return new Response("not found", { status: 404 });
+    if (url.protocol === "http:") {
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    const res = await route(req, env, url);
+    const out = new Response(res.body, res);
+    out.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    out.headers.set("X-Content-Type-Options", "nosniff");
+    out.headers.set("Referrer-Policy", "no-referrer");
+    out.headers.set("X-Frame-Options", "DENY");
+    return out;
   },
 };
 

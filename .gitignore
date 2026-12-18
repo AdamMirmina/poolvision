@@ -70,3 +70,8 @@ AGENTS.md
 CLAUDE.md
 yolo11s_openvino_model/
 *_openvino_model/
+
+# Credentials never get committed.
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

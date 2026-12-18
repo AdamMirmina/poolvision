@@ -1,4 +1,5 @@
 {
+  "observability": { "enabled": true },
   // A throwaway hand-off Worker: multipart uploads into poolean-film under raw/,
   // and token-gated, range-capable downloads of the same objects. Deleted once
   // the recipient has the files. No custom domain; the workers.dev URL is enough.
